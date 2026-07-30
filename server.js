@@ -3,7 +3,7 @@ const express = require('express');
 const path = require('path');
 const { generateCode } = require('./codes');
 const { sendCodeEmail } = require('./mailer');
-const { createPendingOrder, findOldestPendingByPrice, markFulfilled } = require('./pending-orders');
+const { createPendingOrder, findPendingMatch, markFulfilled } = require('./pending-orders');
 const { verifyIpn } = require('./paypal-ipn');
 const { PLANS, DURATIONS, PRICES, FEATURES, FAQ, BOT_USERNAME, PAYPAL_ME_USERNAME, TRIAL_DAYS, PORT } = require('./config');
 
@@ -54,11 +54,11 @@ app.post('/api/paypal/ipn', async (req, res) => {
     const verified = await verifyIpn(req.rawBody);
     if (!verified) return console.warn('[IPN] Notification non vérifiée, ignorée.');
 
-    const { payment_status, mc_gross, mc_currency } = req.body;
+    const { payment_status, mc_gross, mc_currency, payer_email } = req.body;
     if (payment_status !== 'Completed' || mc_currency !== 'EUR') return;
 
     const price = parseFloat(mc_gross);
-    const order = await findOldestPendingByPrice(price);
+    const order = await findPendingMatch(price, payer_email);
     if (!order) return console.warn(`[IPN] Aucune commande en attente pour ${price} €.`);
 
     const plan = PLANS[order.plan];

@@ -1,0 +1,36 @@
+<%- include('../partials/app-header', { title: 'Connexion — Flight Tracker' }) %>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">✈️</div>
+    <h1 class="auth-title">Content de vous revoir</h1>
+    <p class="auth-sub">Connectez-vous à Flight Tracker</p>
+
+    <% if (typeof success !== 'undefined' && success) { %>
+      <div class="alert alert-success"><%= success %></div>
+    <% } %>
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <form method="POST" action="/app/connexion" class="auth-form">
+      <div class="field">
+        <label class="field-label">Adresse e-mail</label>
+        <input type="email" name="email" required autocomplete="email"
+          value="<%= typeof email !== 'undefined' ? email : '' %>" placeholder="vous@exemple.com">
+      </div>
+      <div class="field">
+        <label class="field-label">Mot de passe</label>
+        <input type="password" name="password" required autocomplete="current-password" placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">Se connecter</button>
+    </form>
+
+    <p class="auth-switch">Pas encore de compte ? <a href="/app/inscription">Créer un compte gratuit</a></p>
+    <p class="auth-switch" style="margin-top:6px;"><a href="/">← Retour au site</a></p>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<%- include('../partials/app-header', { title: 'Nouvelle surveillance — Flight Tracker', user }) %>
+
+<header class="app-topbar">
+  <a href="/app/dashboard" style="color:var(--blue);text-decoration:none;font-size:0.9rem">← Retour</a>
+  <span class="app-topbar-title" style="font-size:0.95rem">Nouvelle surveillance</span>
+  <span style="width:60px"></span>
+</header>
+
+<div class="app-section">
+  <% if (error) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } %>
+
+  <div class="app-form-card">
+    <form method="POST" action="/app/surveillance/nouvelle" class="app-form">
+
+      <div class="field">
+        <label class="field-label">Nom de la surveillance</label>
+        <input type="text" name="name" required placeholder="ex : Paris → Londres été" maxlength="60">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Trajet</label>
+        <div class="iata-pair">
+          <div>
+            <input type="text" name="origin" required placeholder="CDG" maxlength="3"
+              style="text-transform:uppercase;text-align:center;font-weight:700;font-size:1.05rem;letter-spacing:2px">
+            <div class="field-hint" style="text-align:center">Départ (IATA)</div>
+          </div>
+          <div class="iata-arrow">→</div>
+          <div>
+            <input type="text" name="destination" required placeholder="LHR" maxlength="3"
+              style="text-transform:uppercase;text-align:center;font-weight:700;font-size:1.05rem;letter-spacing:2px">
+            <div class="field-hint" style="text-align:center">Arrivée (IATA)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Date du vol <span style="color:var(--muted);font-weight:400">(optionnel)</span></label>
+        <input type="date" name="date">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Type de surveillance</label>
+        <div class="type-options">
+          <div class="type-option">
+            <input type="radio" name="type" id="type-price" value="price" checked>
+            <label for="type-price">📉 Prix</label>
+          </div>
+          <div class="type-option">
+            <input type="radio" name="type" id="type-avail" value="availability">
+            <label for="type-avail">💺 Disponibilité</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="field" id="price-threshold-field">
+        <label class="field-label">Alerte si prix inférieur à (€) <span style="color:var(--muted);font-weight:400">(optionnel)</span></label>
+        <input type="number" name="priceThreshold" min="1" max="9999" step="1" placeholder="ex : 150">
+        <div class="field-hint">Laissez vide pour être alerté de toute baisse</div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">
+        ✅ Créer la surveillance
+      </button>
+    </form>
+  </div>
+</div>
+
+<nav class="app-bottom-nav">
+  <a href="/app/dashboard" class="nav-item">
+    <span class="nav-icon">🏠</span>Accueil
+  </a>
+  <a href="/app/surveillance/nouvelle" class="nav-item active">
+    <span class="nav-icon">➕</span>Ajouter
+  </a>
+  <a href="/app/activer" class="nav-item">
+    <span class="nav-icon">💳</span>Abonnement
+  </a>
+</nav>
+
+<script src="/app.js"></script>
+</body>
+</html>

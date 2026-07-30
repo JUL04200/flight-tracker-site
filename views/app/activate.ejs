@@ -1,0 +1,80 @@
+<%- include('../partials/app-header', { title: 'Activer un abonnement — Flight Tracker', user }) %>
+
+<header class="app-topbar">
+  <a href="/app/dashboard" style="color:var(--blue);text-decoration:none;font-size:0.9rem">← Retour</a>
+  <span class="app-topbar-title" style="font-size:0.95rem">Abonnement</span>
+  <span style="width:60px"></span>
+</header>
+
+<div class="app-section">
+
+  <!-- Infos abonnement actuel -->
+  <%
+    const planLabels = { trial: '🎁 Essai Premium', standard: '⭐ Standard', premium: '💎 Premium', expired: 'Expiré', free: 'Gratuit' };
+    const expiryDate = profile.plan_expires_at
+      ? new Date(profile.plan_expires_at).toLocaleDateString('fr-FR', { day:'numeric', month:'long', year:'numeric' })
+      : null;
+  %>
+  <div class="app-form-card" style="margin-bottom:16px">
+    <p style="margin:0 0 4px;font-weight:700">Plan actuel : <%= planLabels[plan] || plan %></p>
+    <% if (expiryDate && plan !== 'expired') { %>
+      <p style="margin:0;font-size:0.85rem;color:var(--muted)">Valide jusqu'au <%= expiryDate %></p>
+    <% } else if (plan === 'expired') { %>
+      <p style="margin:0;font-size:0.85rem;color:#b91c1c">Votre abonnement a expiré.</p>
+    <% } %>
+    <% if (plan !== 'premium') { %>
+      <a href="/#tarifs" class="btn btn-primary btn-sm btn-block" style="margin-top:14px;display:block;text-align:center">
+        Voir les offres
+      </a>
+    <% } %>
+  </div>
+
+  <!-- Formulaire d'activation -->
+  <div class="app-form-card">
+    <h2 style="margin:0 0 6px;font-size:1.05rem">Activer un code</h2>
+    <p style="margin:0 0 18px;font-size:0.85rem;color:var(--muted)">
+      Entrez le code reçu par e-mail après votre achat.
+    </p>
+
+    <% if (success) { %>
+      <div class="alert alert-success" style="text-align:center">
+        <div class="activate-success-icon">🎉</div>
+        <strong><%= success %></strong>
+        <div style="margin-top:10px">
+          <a href="/app/dashboard" class="btn btn-primary btn-sm">Voir mon dashboard</a>
+        </div>
+      </div>
+    <% } else { %>
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+      <form method="POST" action="/app/activer" class="app-form">
+        <div class="field">
+          <label class="field-label">Code d'activation</label>
+          <input type="text" name="code" required
+            class="activate-input"
+            placeholder="FT-XXXX-XXXX"
+            maxlength="12" autocomplete="off"
+            autocapitalize="characters">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Activer</button>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<nav class="app-bottom-nav">
+  <a href="/app/dashboard" class="nav-item">
+    <span class="nav-icon">🏠</span>Accueil
+  </a>
+  <a href="/app/surveillance/nouvelle" class="nav-item">
+    <span class="nav-icon">➕</span>Ajouter
+  </a>
+  <a href="/app/activer" class="nav-item active">
+    <span class="nav-icon">💳</span>Abonnement
+  </a>
+</nav>
+
+<script src="/app.js"></script>
+</body>
+</html>

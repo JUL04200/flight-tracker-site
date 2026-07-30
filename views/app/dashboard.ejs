@@ -1,0 +1,120 @@
+<%- include('../partials/app-header', { title: 'Dashboard — Flight Tracker', user }) %>
+
+<!-- Top bar -->
+<header class="app-topbar">
+  <span class="app-topbar-title">✈️ Flight Tracker</span>
+  <div class="app-topbar-right">
+    <span style="font-size:0.8rem;color:var(--muted)"><%= user.email %></span>
+    <form method="POST" action="/app/deconnexion" style="margin:0">
+      <button type="submit" class="app-topbar-btn">Déconnexion</button>
+    </form>
+  </div>
+</header>
+
+<!-- Plan banner -->
+<%
+  const planColors = { trial: 'trial', standard: 'standard', premium: 'premium', expired: 'expired', free: '' };
+  const planLabels = { trial: '🎁 Essai Premium', standard: '⭐ Standard', premium: '💎 Premium', expired: '⚠️ Abonnement expiré', free: 'Gratuit' };
+  const expiryDate = profile.plan_expires_at ? new Date(profile.plan_expires_at).toLocaleDateString('fr-FR', { day:'numeric', month:'long', year:'numeric' }) : null;
+%>
+<div class="plan-banner plan-<%= planColors[plan] || '' %>" style="margin-top:16px">
+  <div class="plan-info">
+    <div class="plan-name"><%= planLabels[plan] || plan %></div>
+    <% if (plan === 'expired') { %>
+      <div class="plan-expires" style="color:#b91c1c">Expiré — renouvelez votre abonnement</div>
+    <% } else if (expiryDate) { %>
+      <div class="plan-expires">Valide jusqu'au <%= expiryDate %></div>
+    <% } %>
+  </div>
+  <% if (plan === 'expired' || plan === 'free') { %>
+    <a href="/#tarifs" class="btn btn-primary btn-sm">Renouveler</a>
+  <% } else { %>
+    <a href="/app/activer" class="btn btn-secondary btn-sm" style="font-size:0.8rem">J'ai un code</a>
+  <% } %>
+</div>
+
+<!-- Watchlists section -->
+<div class="app-section">
+  <div class="section-header">
+    <h2>Mes surveillances</h2>
+    <% if (plan !== 'expired' && plan !== 'free') { %>
+      <a href="/app/surveillance/nouvelle" class="btn btn-primary btn-sm">+ Ajouter</a>
+    <% } %>
+  </div>
+
+  <% if (watchlists.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <p>Aucune surveillance pour l'instant.<br>Ajoutez un vol à surveiller !</p>
+      <% if (plan !== 'expired' && plan !== 'free') { %>
+        <a href="/app/surveillance/nouvelle" class="btn btn-primary">Créer une surveillance</a>
+      <% } else { %>
+        <a href="/#tarifs" class="btn btn-primary">Voir les offres</a>
+      <% } %>
+    </div>
+
+  <% } else { %>
+    <div class="watchlist-grid">
+      <% for (const w of watchlists) { %>
+        <div class="watchlist-card status-<%= w.status %>">
+          <div class="watchlist-header">
+            <span class="watchlist-name"><%= w.name %></span>
+            <span class="watchlist-badge <%= w.status %>">
+              <%= w.status === 'active' ? 'Actif' : 'En pause' %>
+            </span>
+          </div>
+
+          <div class="watchlist-route"><%= w.origin %> → <%= w.destination %></div>
+
+          <div class="watchlist-meta">
+            <% if (w.type === 'price') { %>
+              <span class="watchlist-chip">📉 Prix</span>
+            <% } else { %>
+              <span class="watchlist-chip">💺 Disponibilité</span>
+            <% } %>
+            <% if (w.date) { %>
+              <span class="watchlist-chip">📅 <%= new Date(w.date).toLocaleDateString('fr-FR') %></span>
+            <% } %>
+            <% if (w.price_threshold) { %>
+              <span class="watchlist-chip">Alerte &lt; <%= w.price_threshold %>€</span>
+            <% } %>
+            <% if (w.last_price) { %>
+              <span class="watchlist-chip">Dernier : <%= w.last_price %>€</span>
+            <% } %>
+          </div>
+
+          <div class="watchlist-actions">
+            <form method="POST" action="/app/surveillance/<%= w.id %>/status" style="margin:0">
+              <input type="hidden" name="status" value="<%= w.status === 'active' ? 'paused' : 'active' %>">
+              <button type="submit" class="btn-icon">
+                <%= w.status === 'active' ? '⏸ Pause' : '▶ Reprendre' %>
+              </button>
+            </form>
+            <form method="POST" action="/app/surveillance/<%= w.id %>/status" style="margin:0"
+              onsubmit="return confirm('Supprimer « <%= w.name.replace(/'/g, "\\'") %> » ?')">
+              <input type="hidden" name="status" value="deleted">
+              <button type="submit" class="btn-icon btn-danger">🗑 Supprimer</button>
+            </form>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+
+<!-- Bottom nav -->
+<nav class="app-bottom-nav">
+  <a href="/app/dashboard" class="nav-item active">
+    <span class="nav-icon">🏠</span>Accueil
+  </a>
+  <a href="/app/surveillance/nouvelle" class="nav-item">
+    <span class="nav-icon">➕</span>Ajouter
+  </a>
+  <a href="/app/activer" class="nav-item">
+    <span class="nav-icon">💳</span>Abonnement
+  </a>
+</nav>
+
+<script src="/app.js"></script>
+</body>
+</html>

@@ -5,13 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title || 'Flight Tracker' %></title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2563eb">
 </head>
 <body>
   <nav class="top">
     <div class="inner">
       <a href="/" class="brand">✈️ Flight Tracker</a>
       <div class="nav-cta">
-        <a href="https://t.me/<%= botUsername %>" target="_blank" class="btn btn-secondary">💬 Ouvrir le bot</a>
+        <a href="/app/connexion" class="btn btn-secondary">Se connecter</a>
+        <a href="/app/inscription" class="btn btn-primary">Essai gratuit</a>
       </div>
     </div>
   </nav>

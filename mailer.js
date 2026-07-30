@@ -11,7 +11,7 @@ async function sendCodeEmail(email, code, planLabel, durationLabel) {
     <p>Plan : <strong>${planLabel}</strong> — ${durationLabel}</p>
     <p>Votre code d'activation :</p>
     <p style="font-size:22px; font-weight:bold; letter-spacing:1px;">${code}</p>
-    <p>Pour l'activer : ouvrez le bot Telegram <a href="https://t.me/${BOT_USERNAME}">@${BOT_USERNAME}</a>, cliquez sur « J'ai un abonnement » puis entrez ce code.</p>
+    <p>Pour l'activer : rendez-vous sur <a href="${process.env.SITE_URL || 'https://flighttracker.app'}/app/activer">Flight Tracker</a>, connectez-vous et entrez ce code dans la section Abonnement.</p>
   `;
 
   const res = await fetch('https://api.resend.com/emails', {
